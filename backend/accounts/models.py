@@ -12,7 +12,7 @@ class User(AbstractUser):
     class Meta:
         permissions = [
             (
-                "assing_user_roles",
+                "assign_user_roles",
                 "Can assign roles to users",
             ),
             (
