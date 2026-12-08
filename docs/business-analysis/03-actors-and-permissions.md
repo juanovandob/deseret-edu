@@ -23,11 +23,12 @@ Los padres de familia y estudiantes participan en los procesos escolares, pero n
 
 Es la autoridad responsable de supervisar y dirigir los procesos académicos y administrativos del colegio.
 
-Tiene acceso a todas las funciones de Administración y cuenta con facultades adicionales para autorizar y realizar modificaciones que requieren autoridad institucional.
+Tiene todos los permisos de Administración, además de los permisos y facultades propios de Dirección para autorizar y realizar modificaciones que requieren autoridad institucional.
 
 Responsabilidades principales:
 
 - Gestionar los procesos administrativos y académicos.
+- Ejercer en Caja y Cobros todos los permisos de Administración, además de sus facultades propias de supervisión.
 - Consultar información de todos los estudiantes.
 - Consultar calificaciones y asistencia de todo el colegio.
 - Consultar y generar reportes académicos y administrativos.
@@ -36,6 +37,7 @@ Responsabilidades principales:
 - Consultar y administrar todas las observaciones académicas.
 - Gestionar las asignaciones docentes.
 - Autorizar cambios en la estructura académica.
+- Autorizar excepciones individuales al requisito de asistencia para acceder a recuperación, dejando constancia del motivo.
 - Realizar modificaciones excepcionales en registros históricos de asistencia.
 - Supervisar los procesos de inscripción, matrícula, traslado y retiro.
 
@@ -49,6 +51,7 @@ Responsabilidades principales:
 
 - Crear, modificar y gestionar inscripciones.
 - Registrar reinscripciones, traslados y retiros.
+- Registrar cargos y pagos, aplicar pagos a cargos y operar Caja conforme a los requisitos del módulo financiero.
 - Consultar información de todos los estudiantes.
 - Consultar calificaciones de todos los grados, secciones y cursos.
 - Consultar y generar reportes generales de calificaciones.
@@ -75,7 +78,8 @@ Responsabilidades principales:
 - Consultar y generar reportes de calificaciones de sus cursos.
 - Registrar asistencia según las reglas del nivel educativo.
 - Corregir registros de asistencia dentro del período permitido.
-- Consultar la asistencia de todos los grados y secciones.
+- Consultar la asistencia de los grados y secciones que tiene asignados.
+- Consultar en modo de solo lectura los medicamentos prescritos de estudiantes en los grados y secciones que tiene asignados.
 - Consultar los estudiantes inscritos en sus grupos asignados.
 - Consultar el perfil académico de sus estudiantes.
 - Registrar y administrar sus propias observaciones académicas.
@@ -249,11 +253,11 @@ La autorización de registro de asistencia para Administración y Dirección que
 
 ### 6.2. Consulta de asistencia
 
-La consulta de asistencia estará disponible para todos los docentes, Dirección y Administración.
+Dirección y Administración podrán consultar la asistencia de todo el colegio. Cada docente podrá consultar la asistencia únicamente en los grados y secciones que tiene asignados.
 
 | Actor | Alcance |
 |---|---|
-| Docentes | Todos los grados y secciones |
+| Docentes | Grados y secciones asignados |
 | Administración | Todo el colegio |
 | Dirección | Todo el colegio |
 
@@ -284,9 +288,9 @@ La generación de reportes de asistencia será exclusiva de Administración y Di
 
 | Actor | Consultar asistencia | Generar reportes |
 |---|---|---|
-| Docentes | Sí | No |
-| Administración | Sí | Sí |
-| Dirección | Sí | Sí |
+| Docentes | Sí, en grados y secciones asignados | No |
+| Administración | Sí, todo el colegio | Sí |
+| Dirección | Sí, todo el colegio | Sí |
 
 ## 7. Consulta de estudiantes
 
@@ -312,7 +316,8 @@ Información disponible:
 | Grado y sección | Sí |
 | Estado de inscripción | Sí |
 | Calificaciones | Sí, según sus asignaciones |
-| Asistencia | Sí |
+| Asistencia | Sí, en grados y secciones asignados |
+| Medicamentos prescritos | Sí, solo lectura para estudiantes de grados y secciones asignados |
 | Observaciones académicas | Según permisos de observaciones |
 
 No se mostrará a los docentes:
@@ -320,6 +325,7 @@ No se mostrará a los docentes:
 - Dirección de residencia.
 - Teléfonos y datos personales de los encargados.
 - Información económica o de pagos.
+- Condiciones médicas y enfermedades.
 - Documentación administrativa de inscripción.
 - Expediente físico y documentos personales.
 - Historial de promoción.

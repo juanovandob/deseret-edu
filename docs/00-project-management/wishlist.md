@@ -11,7 +11,7 @@ Estar en esta lista no significa que una funcionalidad esté aprobada ni que for
 
 ## W-001 — Repositorio histórico de documentos oficiales
 
-**Estado:** Idea registrada.
+**Estado:** Evolución prevista; fuera del MVP.
 
 **Descripción:**
 
@@ -37,9 +37,9 @@ Facilitar la consulta de documentos históricos cuando antiguos estudiantes soli
 - Mantener respaldos.
 - Registrar consultas y modificaciones relevantes.
 
-**Condición para evaluar su implementación:**
+**Pendiente para planificar la versión correspondiente:**
 
-Determinar la frecuencia de solicitudes de reposición y los documentos que el colegio necesita consultar.
+Definir la prioridad, los documentos incluidos y los requisitos de acceso, conservación y respaldo.
 
 ## W-002 — Incorporación de preprimaria
 

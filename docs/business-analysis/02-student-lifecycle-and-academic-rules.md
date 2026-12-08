@@ -272,8 +272,10 @@ sistema SIRE de Guatemala:
 Estos documentos corresponden al grado completo, no al expediente
 individual de cada estudiante.
 
-Deseret Edu deberá contemplar su organización por ciclo escolar y grado.
-No deben confundirse con los expedientes físicos individuales.
+El almacenamiento de estos escaneos se incorporará en una versión
+posterior y queda fuera del MVP. En esa versión, deberán organizarse por
+ciclo escolar y grado. No deben confundirse con los expedientes físicos
+individuales.
 
 ## 7. Calificaciones y evaluación
 
@@ -387,17 +389,13 @@ Deseret Edu deberá:
 - Permitir consultar el historial de asistencia.
 - Determinar si el estudiante cumple el porcentaje requerido.
 
-Se establece una configuración institucional que permitirá activar o
-desactivar manualmente la aplicación del requisito de asistencia como
-condición para acceder a recuperación.
+El sistema aplicará este requisito como regla general. Si un estudiante
+no alcanza el 80 %, Dirección podrá autorizar una excepción individual
+para que acceda a recuperación. La excepción deberá registrar quién la
+autorizó, cuándo y el motivo.
 
-Cuando el criterio esté activado, el sistema verificará el porcentaje
-calculado. Cuando esté desactivado, seguirá registrando y calculando la
-asistencia, pero no la utilizará como impedimento para acceder a
-recuperación.
-
-Desactivar este criterio no elimina los registros de asistencia ni
-modifica los demás requisitos normativos.
+La excepción no modificará ni eliminará los registros de asistencia y
+no eximirá al estudiante de los demás requisitos de recuperación.
 
 ### 9.3. Registro de notas de recuperación
 

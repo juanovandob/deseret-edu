@@ -262,7 +262,7 @@ Las siguientes ideas deberán mantenerse en `WISHLIST.md`:
 
 ### 7.1. Repositorio de documentos oficiales escaneados
 
-Almacenar copias digitales de cuadros oficiales firmados por las autoridades y otros documentos académicos relevantes.
+El almacenamiento de copias digitales de cuadros oficiales firmados por las autoridades y otros documentos académicos relevantes se implementará en una versión posterior y queda fuera del MVP actual.
 
 Objetivo: facilitar futuras consultas cuando antiguos estudiantes soliciten reposiciones de papelería.
 

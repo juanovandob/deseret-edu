@@ -31,16 +31,16 @@ Cada estudiante tendrá un expediente digital con un identificador interno únic
 | Código personal | Según grado | No obligatorio para 1.º primaria; obligatorio para los demás grados. |
 | Dirección | Sí | |
 | Condiciones médicas o enfermedades | No | Campo independiente. |
-| Medicamentos | No | Campo independiente. |
+| Medicamentos prescritos | No | Campo independiente. |
 | Número de expediente | Automático | Único y generado por el sistema. |
 
 La obligatoriedad del código personal se validará durante la inscripción, porque el estudiante puede registrarse antes de que se determine el grado al que ingresará.
 
 ### 2.2 Información médica
 
-Las condiciones médicas y los medicamentos se almacenarán en campos separados y opcionales.
+Las condiciones médicas y los medicamentos prescritos se almacenarán en campos separados y opcionales.
 
-En esta etapa, la información estará disponible para Dirección y Administración. El acceso de los docentes deberá definirse cuando se implemente el módulo docente.
+Dirección y Administración podrán consultar ambos campos. Los docentes podrán consultar en modo de solo lectura únicamente los medicamentos prescritos de estudiantes en los grados y secciones que tienen asignados; no tendrán acceso a las condiciones médicas o enfermedades.
 
 ## 3. Encargados
 
@@ -224,7 +224,8 @@ Se recomienda validar primero una muestra pequeña de registros y posteriormente
 | Datos de encargados | Sí | Sí | No |
 | Documentos del expediente | Sí | Sí | No |
 | Anotaciones especiales administrativas | Sí | Sí | No |
-| Condiciones médicas y medicamentos | Sí | Sí | Pendiente de definir para el módulo docente |
+| Condiciones médicas o enfermedades | Sí | Sí | No |
+| Medicamentos prescritos | Sí | Sí | Sí, solo lectura para estudiantes de grados y secciones asignados |
 
 El Administrador del sistema no tendrá acceso ordinario a los expedientes ni a los datos operativos de estudiantes.
 

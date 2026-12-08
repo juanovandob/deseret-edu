@@ -25,4 +25,3 @@ class User(AbstractUser):
         return f"{self.first_name} {self.last_name} ({self.username})"
 
 
-# Create your models here.

@@ -10,10 +10,12 @@ El módulo de Caja permitirá controlar el dinero recibido por el colegio
 mediante los pagos registrados en Deseret Edu, mantener la trazabilidad
 de las operaciones y realizar cierres diarios.
 
-La solución inicial debe ajustarse al funcionamiento actual de la
-institución: una sola persona de Administración recibe y registra los
-pagos. No se requiere implementar múltiples cajas, sucursales ni turnos
-de cajeros.
+La operación habitual de la institución está a cargo de una persona de
+Administración que recibe y registra los pagos. Los permisos de Caja
+también estarán disponibles para Dirección, que cuenta con todos los
+permisos de Administración además de sus facultades de supervisión. No
+se requiere implementar múltiples cajas, sucursales ni turnos de
+cajeros.
 
 ## 2. Alcance de la primera versión
 
@@ -31,7 +33,8 @@ El módulo contemplará:
     contado.
 -   Consulta del historial de aperturas, movimientos y cierres.
 -   Trazabilidad del usuario que registra cada operación.
--   Consulta de movimientos y cierres por parte de Dirección.
+-   Operación y consulta de Caja por Administración y Dirección, con
+    trazabilidad individual de cada operación.
 
 ## 3. Responsables y permisos
 
@@ -47,7 +50,10 @@ El módulo contemplará:
 
 ### Dirección
 
--   Puede consultar los movimientos y cierres de caja.
+-   Tiene todos los permisos de Administración en Caja, incluidos el
+    registro de pagos, la apertura y el cierre, y el registro del saldo
+    inicial y del efectivo contado.
+-   Además, puede consultar los movimientos y cierres de caja.
 -   Puede revisar las diferencias identificadas en los cierres.
 -   Las operaciones deben conservar la identificación de quien las
     registró.
@@ -87,8 +93,8 @@ Caja.
 
 ## 5. Apertura de caja
 
-Al iniciar una jornada de cobros, Administración podrá abrir la caja y
-registrar:
+Al iniciar una jornada de cobros, Administración o Dirección podrá
+abrir la caja y registrar:
 
 -   Fecha y hora de apertura.
 -   Usuario responsable.
@@ -123,14 +129,15 @@ distribución de los pagos entre cargos.
 
 ## 7. Cierre de caja
 
-Al finalizar la jornada, Administración podrá realizar el cierre.
+Al finalizar la jornada, Administración o Dirección podrá realizar el
+cierre.
 
 El sistema debe presentar:
 
 -   Saldo inicial.
 -   Total de pagos en efectivo registrados durante la jornada.
 -   Total de efectivo esperado.
--   Importe de efectivo contado por Administración.
+-   Importe de efectivo contado por el usuario que realiza el cierre.
 -   Diferencia entre efectivo esperado y efectivo contado.
 -   Fecha y hora del cierre.
 -   Usuario responsable del cierre.
@@ -166,7 +173,8 @@ fecha y hora. Las correcciones no deben borrar la información original;
 deben quedar registradas mediante un mecanismo de auditoría.
 
 Dirección podrá consultar los movimientos y cierres para supervisar la
-operación.
+operación, además de contar con los permisos operativos de
+Administración.
 
 ## 9. Relación con Cobros y recibos
 
@@ -198,10 +206,11 @@ confundirse con una factura certificada.
   ----------------------------------- -----------------------------------
   Número de cajas                     Una caja institucional
 
-  Responsable operativo               Administración
+  Responsable operativo               Administración; Dirección cuenta
+                                      con los mismos permisos operativos
 
   Supervisión                         Dirección puede consultar
-                                      movimientos y cierres
+                                      movimientos, cierres y diferencias
 
   Apertura                            Por jornada
 

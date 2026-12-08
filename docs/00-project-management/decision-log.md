@@ -86,9 +86,15 @@ La promoción debe distinguirse de la matrícula del siguiente ciclo.
 
 ### DEC-011 — Repositorio de cuadros oficiales
 
-**Estado:** Registrada en Wishlist; no comprometida para el MVP.
+**Estado:** Aprobada para una versión posterior; fuera del MVP.
 
-**Propuesta:** Conservar copias escaneadas de cuadros oficiales firmados por las autoridades para futuras consultas y reposiciones de papelería.
+**Decisión:** Implementar en una versión posterior un repositorio de copias escaneadas de cuadros oficiales firmados por las autoridades para futuras consultas y reposiciones de papelería.
+
+### DEC-012 — Excepciones al requisito de asistencia para recuperación
+
+**Estado:** Aprobada como regla funcional; sujeta a validación normativa.
+
+**Decisión:** Aplicar el requisito mínimo de 80 % de asistencia como regla general para acceder a recuperación. Dirección podrá autorizar excepciones individuales, registrando quién autorizó, cuándo y el motivo. No se permitirá desactivar el requisito de forma global.
 
 ## Decisiones pendientes
 
