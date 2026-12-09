@@ -8,8 +8,10 @@ class User(AbstractUser):
     """
     first_name = models.CharField(max_length=150, blank=False)
     last_name = models.CharField(max_length=150, blank=False)
-    
-    class Meta:
+
+    REQUIRED_FIELDS = ['first_name', 'last_name']
+
+    class Meta(AbstractUser.Meta):
         permissions = [
             (
                 "assign_user_roles",
