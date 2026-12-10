@@ -1,0 +1,7 @@
+# Production dependencies (ranges). Generate the pinned file with:
+#   pip-compile requirements.in -o requirements.txt
+Django>=5.2,<5.3
+dj-database-url>=3.1,<4
+psycopg[binary]>=3.2,<4
+whitenoise>=6.9,<7
+gunicorn>=23,<27

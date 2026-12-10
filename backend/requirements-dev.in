@@ -1,0 +1,10 @@
+# Development and testing dependencies. Generate the pinned file with:
+#   pip-compile requirements-dev.in -o requirements-dev.txt
+# The constraint keeps dev versions identical to production's.
+-c requirements.txt
+-r requirements.in
+pytest>=8
+pytest-django>=4.9
+factory-boy>=3.3
+python-dotenv>=1.0,<2
+pip-tools>=7
