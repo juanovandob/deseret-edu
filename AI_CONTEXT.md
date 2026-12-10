@@ -80,21 +80,21 @@ core/          layout base, utilidades, importación CSV, /healthz (pendiente)
 ### Ya implementado (al 10 de diciembre de 2026)
 - **Configuración y entorno:**
   - `backend/config/settings.py`: lee variables de entorno con `python-dotenv` (en dev) y `dj-database-url`; endurecido para producción (`DEBUG=False` por defecto, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, SSL/HSTS cuando `not DEBUG`, WhiteNoise, logging a stdout).
-  - `.env` local creado en la raíz (ignorado por `.gitignore`) apuntando a `postgres://deseret:deseret@localhost:5432/deseret`.
+  - `.env` local creado en la raíz (ignorado por `.gitignore`) apuntando a la instancia local de PostgreSQL (`localhost:5432`).
   - Dependencias definidas y bloqueadas con `pip-tools`: `backend/requirements.in`, `backend/requirements.txt`, `backend/requirements-dev.in`, `backend/requirements-dev.txt`.
   - Entorno virtual `.venv/` creado e instalado con las dependencias de desarrollo (Python `3.14.4`).
-  - `backend/pytest.ini` configurado y verificado (`11 passed` ejecutando desde `backend/`).
-  - `postgres-django-dev/docker-compose.yml` añadido para levantar PostgreSQL 17 en desarrollo.
+  - `backend/pytest.ini` configurado y verificado (`14 passed` ejecutando desde `backend/`).
+  - `postgres-django-dev/docker-compose.yml` configurado y levantado con PostgreSQL 17 en desarrollo; Django conectado y migrado (19 migraciones aplicadas, `runserver` verificado).
 - **App `accounts`:**
   - `backend/accounts/models.py`: modelo personalizado `User(AbstractUser)` (`AUTH_USER_MODEL = "accounts.User"`) con `first_name` y `last_name` (`blank=False`), `REQUIRED_FIELDS = ['first_name', 'last_name']`, y permisos personalizados `assign_user_roles` y `reset_user_password`.
+  - `backend/accounts/migrations/0001_initial.py`: migración inicial generada y aplicada en PostgreSQL.
+  - `backend/accounts/admin.py`: `UserAdmin` registrado con `CustomUserCreationForm` (solicita `username`, `first_name`, `last_name` y contraseña) y `CustomUserChangeForm`.
   - `backend/accounts/roles.py`: constantes de los 4 roles (`Dirección`, `Administración`, `Docente`, `Administrador del sistema`), `ALLOWED_ROLE_COMBINATIONS` y `validate_role_combination`.
-  - `backend/accounts/tests.py`: pruebas parametrizadas de combinaciones de roles permitidas y prohibidas.
+  - `backend/accounts/tests.py`: pruebas parametrizadas de combinaciones de roles y pruebas de registro/formularios de `UserAdmin` (con `@pytest.mark.django_db`).
 
 ### Qué falta hacer ahora (prioridad inmediata — Semana 1)
-1. **Conectar PostgreSQL y arrancar la base de datos:**
-   - Levantar PostgreSQL (usando `postgres-django-dev/docker-compose.yml` o PostgreSQL local, asegurando coincidencia de usuario/clave/BD con `.env` raíz).
-   - Generar y aplicar migraciones iniciales (`makemigrations accounts` y `migrate`).
-   - Registrar `User` (con un `UserAdmin` adecuado) en `backend/accounts/admin.py` y crear usuarios iniciales / superusuario.
+1. **Primer superusuario y cuentas iniciales:**
+   - Ejecutar `python backend/manage.py createsuperuser` para crear el usuario administrador inicial y probar creación de cuentas desde `/admin/`.
 2. **Cerrar los pendientes detectados en `accounts`** (`07-development-plan.md` §1):
    - Crear `accounts/services.py::assign_roles` y conectar una señal `m2m_changed` sobre `user.groups` para que `validate_role_combination` también aplique desde Django Admin.
    - Crear el comando idempotente `setup_roles` que cree los 4 grupos y asigne sus permisos, con pruebas.
@@ -181,7 +181,8 @@ cd backend && pytest
 2. **Ruta en `backend/requirements-dev.txt`:** contiene `-c backend/requirements.txt`, por lo que `pip install -r` debe correrse desde la raíz del repo.
 3. **Python 3.14 vs doc:** `backend/dependency-management.md` menciona `3.12.x`, pero el `.venv` actual y los lockfiles están generados con **Python `3.14.4`**. Cualquier cambio de versión de Python en Docker requerirá recompilar los `.txt` con `pip-compile`.
 4. **Dos archivos `.env`:**
-   - Raíz (`.env`, ignorado): configuración de Django (`SECRET_KEY`, `DEBUG`, `DATABASE_URL=postgres://deseret:deseret@localhost:5432/deseret`, etc.).
-   - `postgres-django-dev/.env` (ignorado): variables para `postgres-django-dev/docker-compose.yml`. Asegúrate de que `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` y `POSTGRES_PORT` coincidan con `DATABASE_URL` del `.env` raíz (`deseret` / `deseret` / `deseret` / `5432`), ya que `postgres-django-dev/.env.example` trae valores de ejemplo genéricos (`postgres` / `laboratorio`).
-5. **No ejecutar `makemigrations` a ciegas:** antes de añadir o cambiar campos en modelos existentes, valida contra `07-development-plan.md` y `BA-05`.
-6. **Convenciones de Git:** usar **Conventional Commits** en inglés (`feat(scope): ...`, `chore(scope): ...`, `refactor(scope): ...`, `test(scope): ...`, `docs: ...`). Nunca commitear `.env`, `postgres-django-dev/.env`, `.venv/` ni archivos temporales (como `temporal_instructions.md`).
+   - Raíz (`.env`, ignorado): configuración de Django (`SECRET_KEY`, `DEBUG`, `DATABASE_URL`, etc.).
+   - `postgres-django-dev/.env` (ignorado): variables para `postgres-django-dev/docker-compose.yml`. Asegúrate de que `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` y `POSTGRES_PORT` coincidan exactamente con el `DATABASE_URL` del `.env` raíz, ya que `postgres-django-dev/.env.example` trae valores de ejemplo genéricos (`postgres` / `laboratorio`).
+5. **Pruebas con `@pytest.mark.django_db`:** requieren que el contenedor/servicio PostgreSQL esté activo en `localhost:5432` para crear la base temporal `test_<POSTGRES_DB>`.
+6. **No ejecutar `makemigrations` a ciegas:** antes de añadir o cambiar campos en modelos existentes, valida contra `07-development-plan.md` y `BA-05`.
+7. **Convenciones de Git:** usar **Conventional Commits** en inglés (`feat(scope): ...`, `chore(scope): ...`, `refactor(scope): ...`, `test(scope): ...`, `docs: ...`). Nunca commitear `.env`, `postgres-django-dev/.env`, `.venv/` ni archivos temporales (como `temporal_instructions.md`).
