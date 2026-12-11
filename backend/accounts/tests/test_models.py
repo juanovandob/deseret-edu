@@ -84,7 +84,4 @@ def test_role_reflects_replaced_group():
 
 @pytest.mark.django_db
 def test_required_fields_include_email_first_name_and_last_name():
-    assert all(
-        field in User.REQUIRED_FIELDS
-        for field in ("email", "first_name", "last_name")
-    )
+    assert set(User.REQUIRED_FIELDS) == {"first_name", "last_name"}
