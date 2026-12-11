@@ -1,7 +1,7 @@
 # Deseret Edu — Registro de decisiones
 
-**Versión:** 1.1  
-**Fecha:** 9 de diciembre de 2026
+**Versión:** 1.2<br>
+**Fecha:** 11 de diciembre de 2026
 
 Este documento registra decisiones que afectan el alcance, las reglas del negocio y la dirección del proyecto.
 
@@ -181,6 +181,26 @@ Documentos por grado en BA-05 §3.4.
 
 **Motivo:** menor riesgo para la fecha. El uso principal de enero es de Administración y Dirección.
 
+### DEC-021 — Un rol por cuenta
+
+**Estado:** Aprobada.
+
+**Decisión:**
+
+- Cada cuenta de usuario tiene exactamente un rol, representado por un grupo de Django.
+- No se permiten combinaciones de roles. Si una persona cumple dos funciones en el colegio, tiene dos cuentas distintas.
+- Dirección es un rol independiente. Recibe todos los permisos de Administración más sus permisos exclusivos, mediante la asignación de permisos a su grupo.
+- El Administrador del sistema es un rol separado.
+- Los roles siguen implementándose con grupos de Django. Se descartó un campo `role` en el modelo `User`, porque obligaría a reimplementar el sistema de permisos sin aportar beneficios a un colegio de este tamaño.
+
+**Consecuencias:**
+
+- Se elimina la combinación Docente + Administración (03 §4.2).
+- El rol se asigna únicamente con `accounts.services.assign_role`. En el admin se elige con un selector único.
+- Una cuenta sin rol no tiene permisos. Solo el superusuario técnico está exento.
+- Para dar de baja una cuenta se usa `is_active=False`; no se le quita el rol.
+- Los grupos y sus permisos se sincronizan con `setup_roles`, que se ejecuta después de cada `migrate`.
+
 ## Decisiones pendientes
 
 ### DEC-P01 — Estructura técnica
@@ -213,3 +233,4 @@ Confirmar con el contador del colegio si se requiere FEL desde el primer pago. C
 | ---------- | ------------------------------------------------------------------------------------------------------- |
 | 26-11-2026 | Creación inicial del registro.                                                                          |
 | 09-12-2026 | Se agregan DEC-012 a DEC-020 y DEC-P06. DEC-P03 queda resuelta. DEC-P01 queda parcialmente resuelta. |
+| 11-12-2026 | Se agrega DEC-021 (un rol por cuenta). |

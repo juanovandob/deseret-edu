@@ -1,7 +1,7 @@
 # Deseret Edu — Estado del proyecto
 
 **Versión:** 1.0  
-**Última actualización:** 26 de noviembre de 2026  
+**Última actualización:** 11 de diciembre de 2026<br>
 **Estado general:** Planificación y análisis del negocio
 
 ## 1. Contexto actual
@@ -38,6 +38,8 @@ Se mantiene como principio la modularidad y la posibilidad de ampliar las capaci
 | Descubrimiento del problema | Completada              | Documento existente.                                    |
 | Visión del producto         | Completada              | Requiere actualización del enfoque institucional.       |
 | Definición del MVP          | Completada inicialmente | Requiere revisión del alcance para el colegio objetivo. |
+
+Autenticación y roles implementados en `backend/accounts` con un rol por cuenta (DEC-021): modelo de usuario, `assign_role`, `setup_roles` y admin con selector de rol único. Pendiente: permisos de cada módulo y vistas.
 
 ## 4. Fase actual
 

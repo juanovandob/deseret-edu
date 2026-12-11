@@ -258,7 +258,7 @@ Las reglas de caja están en el documento 04 (una caja institucional, apertura y
 
 ## 8. Permisos de este módulo
 
-Según 03, Dirección tiene todos los permisos de Administración. Los docentes y el Administrador del sistema no acceden a estos módulos.
+Según 03, Dirección tiene todos los permisos de Administración (herencia por permisos del grupo; cada cuenta tiene un solo rol, DEC-021). Los docentes y el Administrador del sistema no acceden a estos módulos.
 
 | Operación | Administración | Dirección |
 |---|:---:|:---:|

@@ -138,28 +138,20 @@ Podrá:
 
 Dirección y Administración podrán solicitar altas, bajas o modificaciones de cuentas, pero no ejecutarlas directamente.
 
-### 4.2. Combinación de roles
+### 4.2. Un rol por cuenta
 
-Una cuenta podrá tener más de un rol, con las siguientes restricciones:
+Cada cuenta tiene exactamente un rol. No existen combinaciones de roles.
 
-| Rol | Combinación permitida |
+Si una persona cumple dos funciones en el colegio (por ejemplo, enseña y además administra), tiene dos cuentas distintas, una por cada función. Cada cuenta tiene su propio usuario y contraseña, y la bitácora distingue en qué función se realizó cada acción.
+
+| Rol | Permisos |
 |---|---|
-| Docente | Puede combinarse con Administración |
-| Administración | Puede combinarse con Docente |
-| Dirección | Exclusivo |
-| Administrador del sistema | Exclusivo |
+| Dirección | Todos los permisos de Administración, más sus permisos exclusivos |
+| Administración | Los propios del rol |
+| Docente | Los propios del rol |
+| Administrador del sistema | Los propios del rol; no comparte permisos con los demás |
 
-Combinaciones permitidas:
-
-- Docente.
-- Administración.
-- Docente + Administración.
-- Dirección.
-- Administrador del sistema.
-
-Dirección y Administrador del sistema no podrán combinarse con otros roles.
-
-Cuando una cuenta tenga los roles Docente y Administración, dispondrá de los permisos correspondientes a ambos roles, respetando las restricciones particulares de cada proceso.
+Dirección no es una combinación de roles: es un rol independiente cuyo grupo incluye los permisos de Administración.
 
 ## 5. Gestión de calificaciones
 

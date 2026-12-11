@@ -14,19 +14,22 @@ Este plan reemplaza, para la primera salida, la secuencia de 14 fases en cascada
 
 **Documentación:** completa para estas áreas: visión, alcance, ciclo de vida del estudiante, actores y permisos, caja, y reglas de inscripciones y cobros (BA-05).
 
-**Código existente:**
+**Código existente (`accounts`):**
 
-- `accounts`: modelo `User` personalizado, `roles.py` con roles y combinaciones permitidas, y tests de esas combinaciones.
+- Modelo `User` personalizado, con nombre y apellido obligatorios y la propiedad `role`.
+- `roles.py`: los cuatro roles, `validate_role`, `ROLE_CHOICES` y los conjuntos de permisos por rol (Dirección incluye los de Administración).
+- `services.py`: `assign_role`, único punto que cambia el rol de una cuenta.
+- Comando `setup_roles`: crea y sincroniza los grupos y sus permisos.
+- Admin de usuarios con selector de rol único. El Administrador del sistema no ve cuentas de superusuario, no elimina usuarios y no accede a grupos.
+- Pruebas automáticas de roles, modelo, servicio, comando y admin.
 
-**Pendientes en el código existente (se resuelven en la semana 1):**
+**Pendiente en `accounts`:**
 
-| # | Hallazgo | Acción |
+| # | Tema | Acción |
 |---|---|---|
-| 1 | `validate_role_combination` no se invoca desde ningún lugar. | Crear `accounts/services.py::assign_roles` y una protección con señal `m2m_changed` sobre `user.groups`, para que también aplique desde el admin. |
-| 2 | Los grupos de roles no existen y no hay mapa de rol a permisos. | Comando idempotente `setup_roles` que crea los grupos y asigna permisos. |
-| 3 | `first_name` y `last_name` con `blank=False` solo se validan en formularios. `createsuperuser` no los pide. | Definir `REQUIRED_FIELDS = ["email", "first_name", "last_name"]`. |
-| 4 | El Administrador del sistema no debe ver datos de estudiantes (03 §3.4). | No registrar modelos operativos en el Django admin. El admin se usa solo para configuración académica y cuentas. El superusuario queda para uso técnico excepcional. |
-| 5 | Los tests solo cubren combinaciones de roles. | Agregar pruebas de permisos por vista y de servicios (sección 10). |
+| 1 | Los permisos `assign_user_roles` y `reset_user_password` existen pero ningún código los exige. | Exigirlos si otro rol recibe `change_user`, o al construir la pantalla propia de gestión de usuarios. |
+| 2 | Cada módulo nuevo agrega sus permisos a `ADMINISTRACION_PERMISSIONS` o a `DIRECCION_EXCLUSIVE_PERMISSIONS` en `roles.py`. | Hacerlo junto con el módulo, y ejecutar `setup_roles` tras `migrate`. |
+| 3 | Pruebas de permisos por vista. | Agregarlas con cada vista sensible (sección 10). |
 
 ---
 
@@ -193,6 +196,8 @@ Cada uno corre en una transacción y escribe trazabilidad.
 ---
 
 ## 7. Permisos
+
+Cada cuenta tiene un solo rol (DEC-021). Dirección incluye todos los permisos de Administración.
 
 Permisos personalizados por módulo. `setup_roles` los asigna a los grupos.
 
