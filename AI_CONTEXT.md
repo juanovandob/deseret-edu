@@ -25,13 +25,17 @@ Este documento resume lo que cualquier asistente de IA necesita saber para traba
 | Documento | Qué contiene |
 |---|---|
 | `docs/business-analysis/07-development-plan.md` | **Plan rector vigente** para la salida de enero 2027 (alcance Must/Should/Could, arquitectura, apps, modelos, servicios, permisos, plan semanal y pruebas). |
-| `docs/business-analysis/decision-log.md` | Decisiones aprobadas (`DEC-001` a `DEC-020`) y pendientes (`DEC-P01` a `DEC-P06`). |
-| `docs/business-analysis/03-actors-and-permissions.md` | Definición detallada de los 4 actores, matriz de permisos, combinaciones de roles y reglas de auditoría. |
+| `docs/business-analysis/decision-log.md` | Registro vigente: decisiones aprobadas (`DEC-001` a `DEC-021`) y pendientes (`DEC-P01` a `DEC-P06`). |
+| `docs/business-analysis/03-actors-and-permissions.md` | Definición de los 4 roles, permisos por actor y reglas de auditoría; cada cuenta tiene un solo rol. |
 | `docs/business-analysis/04-cash-requeriments.md.md` | Reglas de Caja única (apertura, efectivo vs transferencia, cierre y diferencias). |
 | `docs/business-analysis/06-enrollment-and-billing-rules.md` | Reglas de negocio de datos de estudiantes/encargados, inscripciones, documentos, tarifas 2027, becas, pagos y recibos (`BA-05`). |
+| `docs/business-analysis/05-student-records-and-enrollment.md` | Reglas de datos y ciclo de vida de estudiantes e inscripciones. |
 | `docs/business-analysis/02-student-lifecycle-and-academic-rules.md` | Ciclo de vida del estudiante, promoción, traslados y retiros (`BA-02`). |
+| `docs/00-project-management/decision-log.md` | Copia anterior del registro de decisiones; el registro vigente está en `docs/business-analysis/decision-log.md`. |
 | `backend/dependency-management.md` | Flujo de trabajo con `pip-tools` (`.in` → `.txt`). |
 | `personal-docs/deseret-edu-avance-desarrollo-2026-12-03.md` | Bitácora histórica de la creación inicial del entorno y de `accounts`. |
+
+Decisiones recientes: DEC-012 fija la meta de enero; DEC-013 el hosting; DEC-014 a DEC-019 las tarifas, beca, matrícula, pagos, datos y desembolsos municipales; DEC-020 propone arquitectura y frontend, pendiente de confirmación; DEC-021 establece un rol por cuenta. Consultar el registro vigente para los detalles.
 
 ---
 
@@ -40,15 +44,18 @@ Este documento resume lo que cualquier asistente de IA necesita saber para traba
 ### Stack definido
 - **Backend:** Django `5.2.x` (monolito modular).
 - **Base de datos:** PostgreSQL (driver `psycopg[binary]` v3).
-- **Frontend (enero):** Django Templates + HTMX + Bootstrap 5 (sin Node ni paso de build; PWA mínima). Vue se evaluará recién en febrero para módulos docentes si HTMX no resulta cómodo en móviles/tablets.
+- **Frontend:** propuesta DEC-020 pendiente de confirmación: Django Templates + HTMX + Bootstrap 5, sin Node ni paso de build; PWA mínima. Vue se evaluará en febrero para módulos docentes si HTMX no resulta cómodo en móviles/tablets.
 - **Archivos estáticos:** WhiteNoise (`CompressedStaticFilesStorage`).
 - **Auditoría:** `django-simple-history` (en estudiantes, inscripciones, becas, cargos y configuración, guardando motivo en `history_change_reason`). En pagos se usa inmutabilidad por estados (`registrado` / `anulado`), nunca borrado.
 - **Pruebas:** `pytest`, `pytest-django`, `factory_boy`.
-- **Despliegue:** Contenedor único (`Dockerfile` + `gunicorn`), portable entre DigitalOcean App Platform (+ PostgreSQL administrado) y un VPS. Toda configuración viene por variables de entorno (`.env` en local).
+- **Hosting:** DEC-013 aprobó DigitalOcean App Platform con PostgreSQL administrado; la aplicación debe ser contenerizada y portable a un VPS. El `Dockerfile` y el compose de la aplicación están pendientes; solo existe `postgres-django-dev/docker-compose.yml` para PostgreSQL local.
+- **Configuración:** únicamente por variables de entorno (`SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DATABASE_URL`). En desarrollo se leen desde `.env` en la raíz.
+- **Zona horaria:** `America/Guatemala`; para fechas locales usar `timezone.localdate()`, nunca `date.today()`.
+- **Dependencias:** `pip-tools`; editar `backend/requirements.in` y `backend/requirements-dev.in`, y compilar los `.txt` correspondientes.
 
 ### Estructura modular del backend (`backend/`)
 ```text
-accounts/      usuarios, roles, permisos                  (iniciada)
+accounts/      usuarios, roles, permisos                  (implementada)
 academic/      Level, Grade, Cycle, Section               (pendiente)
 students/      Student, Guardian, StudentGuardian, SpecialNote (pendiente)
 enrollments/   Enrollment, DocumentType, GradeRequirement, EnrollmentDocument (pendiente)
@@ -56,6 +63,8 @@ billing/       ChargeConcept, Fee, Charge, Scholarship, ScholarshipQuota,
                Payment, PaymentApplication, ReceiptSequence, CashSession (pendiente)
 core/          layout base, utilidades, importación CSV, /healthz (pendiente)
 ```
+
+En el repositorio actualmente existen `accounts/` y `config/`; las demás apps del esquema están pendientes.
 
 ### Reglas de arquitectura (estrictas)
 1. **Dependencias unidireccionales:**
@@ -72,43 +81,37 @@ core/          layout base, utilidades, importación CSV, /healthz (pendiente)
    - Las vistas usan `permission_required` (con tests que comprueben respuesta `403` para los roles no autorizados).
 4. **Django Admin restringido:**
    - No registrar modelos operativos (estudiantes, inscripciones, cobros, pagos) en el Admin de Django, porque el **Administrador del sistema** no debe acceder ordinariamente a datos de estudiantes ni financieros. El Admin se usa solo para cuentas y configuración académica técnica.
+5. **Idioma y pruebas:**
+   - Código, nombres y comentarios en inglés; mensajes al usuario y documentación en español.
+   - Tests por app dentro de `tests/` (`test_*.py`), ejecutados desde `backend/` con `pytest -v`. Toda regla de dinero o inscripciones requiere tests; cada permiso sensible debe tener un test que confirme `403` para roles no autorizados.
+   - Una migración aplicada nunca se edita; no crear migraciones salvo que la tarea lo pida. Versionar siempre las migraciones en Git.
 
 ---
 
 ## 4. Estado actual del repositorio
 
-### Ya implementado (al 10 de diciembre de 2026)
+### Ya implementado (al 11 de diciembre de 2026)
 - **Configuración y entorno:**
-  - `backend/config/settings.py`: lee variables de entorno con `python-dotenv` (en dev) y `dj-database-url`; endurecido para producción (`DEBUG=False` por defecto, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, SSL/HSTS cuando `not DEBUG`, WhiteNoise, logging a stdout).
-  - `.env` local creado en la raíz (ignorado por `.gitignore`) apuntando a la instancia local de PostgreSQL (`localhost:5432`).
-  - Dependencias definidas y bloqueadas con `pip-tools`: `backend/requirements.in`, `backend/requirements.txt`, `backend/requirements-dev.in`, `backend/requirements-dev.txt`.
-  - Entorno virtual `.venv/` creado e instalado con las dependencias de desarrollo (Python `3.14.4`).
-  - `backend/pytest.ini` configurado y verificado (`14 passed` ejecutando desde `backend/`).
-  - `postgres-django-dev/docker-compose.yml` configurado y levantado con PostgreSQL 17 en desarrollo; Django conectado y migrado (19 migraciones aplicadas, `runserver` verificado).
+  - `backend/config/settings.py`: configuración por entorno con `python-dotenv` en desarrollo y `dj-database-url`; Django 5.2.20, PostgreSQL, zona horaria `America/Guatemala`, `DEBUG=False` por defecto, hosts/orígenes y medidas de producción.
+  - Los archivos `.env` están presentes en la raíz y `postgres-django-dev/`; contienen configuración local y no se deben incluir en Git.
+  - Los cuatro archivos de dependencias existen en `backend/`: `requirements.in`, `requirements-dev.in`, `requirements.txt` y `requirements-dev.txt`.
+  - `.venv/` usa Python 3.14.4. `backend/pytest.ini` está configurado; la suite pasó con 75 tests desde `backend/`.
+  - `postgres-django-dev/docker-compose.yml` existe para PostgreSQL local. La conexión funciona y las migraciones están aplicadas.
 - **App `accounts`:**
-  - `backend/accounts/models.py`: modelo personalizado `User(AbstractUser)` (`AUTH_USER_MODEL = "accounts.User"`) con `first_name` y `last_name` (`blank=False`), `REQUIRED_FIELDS = ['first_name', 'last_name']`, y permisos personalizados `assign_user_roles` y `reset_user_password`.
-  - `backend/accounts/migrations/0001_initial.py`: migración inicial generada y aplicada en PostgreSQL.
-  - `backend/accounts/admin.py`: `UserAdmin` registrado con `CustomUserCreationForm` (solicita `username`, `first_name`, `last_name` y contraseña) y `CustomUserChangeForm`.
-  - `backend/accounts/roles.py`: constantes de los 4 roles (`Dirección`, `Administración`, `Docente`, `Administrador del sistema`), `ALLOWED_ROLE_COMBINATIONS` y `validate_role_combination`.
-  - `backend/accounts/tests.py`: pruebas parametrizadas de combinaciones de roles y pruebas de registro/formularios de `UserAdmin` (con `@pytest.mark.django_db`).
+  - `User(AbstractUser)` (`AUTH_USER_MODEL = "accounts.User"`), nombres (`verbose_name="nombres"`) y apellidos (`verbose_name="apellidos"`) obligatorios, `REQUIRED_FIELDS = ["first_name", "last_name"]`, y permisos `assign_user_roles` y `reset_user_password`. `accounts/migrations/0001_initial.py` y `0002_user_name_labels.py` están aplicadas.
+  - `roles.py` define cuatro roles, `ROLE_CHOICES`, `validate_role` y `ROLE_PERMISSIONS`; Dirección hereda por unión los permisos de Administración.
+  - Cada cuenta tiene exactamente un grupo/rol. `User.role` devuelve el rol único válido o `None`; el único cambio de rol admitido es `accounts.services.assign_role`.
+  - `setup_roles` crea/sincroniza los cuatro grupos y sus permisos; ejecutarlo después de cada `migrate`. Cada módulo agrega permisos a `ADMINISTRACION_PERMISSIONS` o `DIRECCION_EXCLUSIVE_PERMISSIONS`, nunca directamente a `DIRECCION_PERMISSIONS`.
+  - Admin de cuentas con selector único: el Administrador del sistema no ve superusuarios, no elimina usuarios ni accede al admin de grupos. Los modelos operativos no se registran en el admin.
+  - Tests en `backend/accounts/tests/` cubren roles, modelo, servicio, comando y admin.
+  - Pendiente: exigir `assign_user_roles` y `reset_user_password` si otro rol recibe `change_user` o al crear una pantalla propia de gestión de usuarios.
 
-### Qué falta hacer ahora (prioridad inmediata — Semana 1)
-1. **Primer superusuario y cuentas iniciales:**
-   - Ejecutar `python backend/manage.py createsuperuser` para crear el usuario administrador inicial y probar creación de cuentas desde `/admin/`.
-2. **Cerrar los pendientes detectados en `accounts`** (`07-development-plan.md` §1):
-   - Crear `accounts/services.py::assign_roles` y conectar una señal `m2m_changed` sobre `user.groups` para que `validate_role_combination` también aplique desde Django Admin.
-   - Crear el comando idempotente `setup_roles` que cree los 4 grupos y asigne sus permisos, con pruebas.
-   - Revisar si `REQUIRED_FIELDS` debe incluir `"email"` (sugerido en `07-development-plan.md` §1) o mantenerse sin `email` obligatorio (`personal-docs/deseret-edu-avance-desarrollo-2026-12-03.md`).
-   - Implementar login, logout y cambio de contraseña, más pruebas de vistas y permisos (`403`).
-3. **Continuar con el resto de la Semana 1:**
-   - `core`: layout responsivo (Bootstrap 5 + HTMX), navegación filtrada por permisos, página de inicio y endpoint `/healthz`.
-   - `academic`: `Level`, `Grade`, `Cycle`, `Section`, comando idempotente de datos iniciales (Primaria 1.°–6.°, Básico 1.°–3.°, ciclo 2027, una sección por grado) y registro en Admin.
-   - `students`: `Student`, `Guardian`, `StudentGuardian`, `SpecialNote`, búsqueda de encargados por cédula y aviso por anotaciones pendientes.
-   - `Dockerfile` y primer despliegue de prueba en DigitalOcean App Platform.
-4. **Semanas 2 a 4 (resumen):**
-   - Semana 2: `enrollments` + `billing` base (tarifas 2027, generación de cargos al inscribir, becas).
-   - Semana 3: pagos (abono a deuda más antigua), recibo numerado imprimible, estado de cuenta, anulación por Dirección y Caja (`CashSession`). Congelamiento de funciones el **29 de diciembre**.
-   - Semana 4: importación CSV con modo de prueba (`core.import_students_csv`), carga de datos reales, reportes `Should`, pruebas de aceptación, capacitación y prueba de restauración de respaldo.
+### Siguiente trabajo (según `docs/business-analysis/07-development-plan.md`)
+1. `core`: layout responsivo, login/logout, inicio con navegación por permisos y `/healthz`.
+2. `academic`: niveles, grados, ciclo y secciones con datos iniciales.
+3. `students`: estudiantes, encargados y anotaciones especiales.
+4. Preparar `Dockerfile` y primer despliegue en App Platform.
+5. Después, implementar `enrollments` y `billing` según el plan.
 
 ---
 
@@ -129,9 +132,12 @@ No implementar por ahora salvo instrucción explícita del usuario:
 
 ### Roles y privacidad
 - **4 roles:** `Dirección`, `Administración`, `Docente`, `Administrador del sistema`.
-- **Combinación permitida:** únicamente `Administración + Docente`. `Dirección` y `Administrador del sistema` son exclusivos.
+- **Un rol por cuenta:** cada cuenta pertenece a un único grupo; si una persona cumple dos funciones, tiene cuentas distintas.
+- **Dirección:** su grupo recibe todos los permisos de Administración más sus permisos exclusivos.
+- El rol se cambia únicamente mediante `accounts.services.assign_role`; no modificar grupos a mano. `setup_roles` sincroniza los permisos definidos en `accounts/roles.py`.
 - **Dirección** hereda todo lo de Administración + facultades exclusivas: aprobar becas, anular inscripciones/cargos/pagos, autorizar traslados, reabrir caja, gestionar tarifas y catálogo de documentos.
 - **Administrador del sistema:** gestiona cuentas (`assign_user_roles`, `reset_user_password`) y estructura técnica (`Cycle`, `Level`, `Grade`, `Section`). **No accede a estudiantes, inscripciones ni cobros.**
+- **Superusuario técnico:** puede quedar sin rol; es la única excepción. Para dar de baja una cuenta se usa `is_active=False`, no se quita el rol.
 - **Docentes:** en enero no operan módulos de inscripciones ni cobros. Además, no deben ver datos económicos ni condiciones médicas (solo medicamentos prescritos cuando existan módulos docentes).
 
 ### Inscripciones y estudiantes
@@ -169,11 +175,14 @@ pip install -r backend/requirements-dev.txt
 pip-compile backend/requirements.in -o backend/requirements.txt
 pip-compile backend/requirements-dev.in -o backend/requirements-dev.txt
 
-# Verificaciones de Django
-python backend/manage.py check
-
-# Correr pruebas (ejecutar dentro de backend/ para que pytest lea backend/pytest.ini)
-cd backend && pytest
+# Verificaciones y desarrollo (desde backend/)
+cd backend
+pytest -v
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py migrate
+python manage.py setup_roles
+python manage.py runserver
 ```
 
 ### Trampas conocidas (Gotchas)
@@ -184,5 +193,6 @@ cd backend && pytest
    - Raíz (`.env`, ignorado): configuración de Django (`SECRET_KEY`, `DEBUG`, `DATABASE_URL`, etc.).
    - `postgres-django-dev/.env` (ignorado): variables para `postgres-django-dev/docker-compose.yml`. Asegúrate de que `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` y `POSTGRES_PORT` coincidan exactamente con el `DATABASE_URL` del `.env` raíz, ya que `postgres-django-dev/.env.example` trae valores de ejemplo genéricos (`postgres` / `laboratorio`).
 5. **Pruebas con `@pytest.mark.django_db`:** requieren que el contenedor/servicio PostgreSQL esté activo en `localhost:5432` para crear la base temporal `test_<POSTGRES_DB>`.
-6. **No ejecutar `makemigrations` a ciegas:** antes de añadir o cambiar campos en modelos existentes, valida contra `07-development-plan.md` y `BA-05`.
+6. **No ejecutar `makemigrations` a ciegas:** antes de añadir o cambiar campos en modelos existentes, valida contra `docs/business-analysis/07-development-plan.md` y `docs/business-analysis/06-enrollment-and-billing-rules.md` (identificador BA-05).
 7. **Convenciones de Git:** usar **Conventional Commits** en inglés (`feat(scope): ...`, `chore(scope): ...`, `refactor(scope): ...`, `test(scope): ...`, `docs: ...`). Nunca commitear `.env`, `postgres-django-dev/.env`, `.venv/` ni archivos temporales (como `temporal_instructions.md`).
+8. **Flujo de trabajo:** trabajar en tareas pequeñas y verificar los cambios; no modificar archivos fuera del alcance ni crear migraciones si no se solicitan. Si el enunciado contradice el repositorio o es ambiguo, detenerse y preguntar. Al terminar, resumir archivos creados, modificados y eliminados, y reportar `pytest -v`, `manage.py check` y `makemigrations --check --dry-run`.

@@ -9,8 +9,8 @@ class User(AbstractUser):
     Custom user model that extends the default Django AbstractUser.
     Personalized user model of Deseret Edu.
     """
-    first_name = models.CharField(max_length=150, blank=False)
-    last_name = models.CharField(max_length=150, blank=False)
+    first_name = models.CharField("nombres", max_length=150, blank=False)
+    last_name = models.CharField("apellidos", max_length=150, blank=False)
 
     REQUIRED_FIELDS = ["first_name", "last_name"]
 

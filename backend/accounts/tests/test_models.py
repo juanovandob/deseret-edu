@@ -85,3 +85,9 @@ def test_role_reflects_replaced_group():
 @pytest.mark.django_db
 def test_required_fields_include_email_first_name_and_last_name():
     assert set(User.REQUIRED_FIELDS) == {"first_name", "last_name"}
+
+
+@pytest.mark.django_db
+def test_name_fields_have_spanish_verbose_names():
+    assert User._meta.get_field("first_name").verbose_name == "nombres"
+    assert User._meta.get_field("last_name").verbose_name == "apellidos"
